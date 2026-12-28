@@ -157,14 +157,30 @@ const PlayerName = document.getElementById("playerName");
 export default class Question {
   constructor(index) {
     this.index = index;
-    this.category = allQuestions[index].category;
-    this.question = allQuestions[index].question;
-    this.correctAnsw = allQuestions[index].correct_answer;
-    this.inCorrectAnsw = allQuestions[index].incorrect_answers;
+    this.category = this.decodeHtml(allQuestions[index].category);
+    this.question = this.decodeHtml(allQuestions[index].question);
+    this.correctAnsw = this.decodeHtml(allQuestions[index].correct_answer);
+    this.inCorrectAnsw = allQuestions[index].incorrect_answers.map((ans) =>
+      this.decodeHtml(ans),
+    );
     this.difficulty = allQuestions[index].difficulty;
     this.choice = [...this.inCorrectAnsw, this.correctAnsw].sort(
       () => Math.random() - 0.5,
     );
+    this.handleKeyPress = (e) => {
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const btns = document.querySelectorAll(".answer-btn");
+        const targetBtn = btns[Number(e.key) - 1];
+        if (targetBtn && !targetBtn.disabled) {
+          this.checkAnswer(targetBtn);
+        }
+      }
+    };
+  }
+
+  decodeHtml(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.documentElement.textContent;
   }
 
   displayAnswer() {
@@ -243,6 +259,7 @@ export default class Question {
         this.checkAnswer(e.currentTarget);
       });
     });
+    document.addEventListener("keydown", this.handleKeyPress);
     this.startTimer();
   }
 
@@ -252,6 +269,7 @@ export default class Question {
       .textContent.trim();
     let allBtns = document.querySelectorAll(".answer-btn");
     clearInterval(timer);
+    document.removeEventListener("keydown", this.handleKeyPress);
     const timerBadge = document.querySelector(".stat-badge.timer");
     if (timerBadge) timerBadge.classList.remove("warning", "timer-warning");
     allBtns.forEach((btn) => (btn.disabled = true));
@@ -261,6 +279,14 @@ export default class Question {
       score++;
     } else {
       element.classList.add("wrong");
+      allBtns.forEach((btn) => {
+        if (
+          btn.querySelector(".answer-text").textContent.trim() ===
+          this.correctAnsw
+        ) {
+          btn.classList.add("correct");
+        }
+      });
       playWrongSound();
     }
     setTimeout(() => {
@@ -270,6 +296,7 @@ export default class Question {
 
   timeOut() {
     this.answered = true;
+    document.removeEventListener("keydown", this.handleKeyPress);
     playWrongSound();
     const timerBadge = document.querySelector(".stat-badge.timer");
     if (timerBadge) timerBadge.classList.remove("warning", "timer-warning");
@@ -360,7 +387,7 @@ export default class Question {
       newQuestion.displayQuestion();
     }
   }
-  
+
   startTimer() {
     timeLeft = 15;
 

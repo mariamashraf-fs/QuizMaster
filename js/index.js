@@ -120,8 +120,25 @@ const difficultyInput = document.getElementById("difficultyOptions");
 const questNumInput = document.getElementById("questionsNumber");
 const startQuiz = document.getElementById("startQuiz");
 const questionsForm = document.getElementById("quizOptions");
+const appContainer = document.querySelector(".app-container");
 
 export let allQuestions = [];
+
+function showLoading() {
+  hideLoading();
+  const loadingDiv = document.createElement("div");
+  loadingDiv.className = "loading-overlay";
+  loadingDiv.innerHTML = `
+    <div class="loading-spinner"></div>
+    <p class="loading-text">LOADING QUESTIONS...</p>
+  `;
+  appContainer.appendChild(loadingDiv);
+}
+
+function hideLoading() {
+  const existing = document.querySelector(".loading-overlay");
+  if (existing) existing.remove();
+}
 
 function showFormError(message) {
   const existing = questionsForm.querySelector(".form-error");
@@ -145,6 +162,10 @@ async function handleStartQuiz() {
     return;
   }
 
+  startQuiz.disabled = true;
+  questionsForm.classList.add("hidden");
+  showLoading();
+
   try {
     let newQuize = new Quize(
       categoryInput.value,
@@ -153,7 +174,10 @@ async function handleStartQuiz() {
     );
     allQuestions = await newQuize.getQuestion();
 
+    hideLoading();
+
     if (!allQuestions || allQuestions.length === 0) {
+      questionsForm.classList.remove("hidden");
       showFormError(
         "No questions found. Try a different category or difficulty.",
       );
@@ -161,13 +185,16 @@ async function handleStartQuiz() {
     }
 
     console.log(allQuestions);
-    questionsForm.classList.add("hidden");
 
     let newQuestion = new Question(0);
     newQuestion.displayQuestion();
   } catch (error) {
     console.error(error);
+    hideLoading();
+    questionsForm.classList.remove("hidden");
     showFormError("Failed to load questions. Please check your connection.");
+  } finally {
+    startQuiz.disabled = false;
   }
 }
 
