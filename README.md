@@ -6,7 +6,7 @@ A trivia quiz game by Mariam Ashraf. Pick a category and difficulty, choose how 
 
 ## Demo
 
-https://github.com/user-attachments/assets/6ccf38f7-c8f7-46b7-a7f0-29ec6d540adb
+https://github.com/user-attachments/assets/b4f2b8f4-45cf-4e58-b879-e6fe1f3ee68d
 
 ## Features
 
